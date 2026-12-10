@@ -11,6 +11,12 @@
 - Caught and fixed invalid `<RegisterServiceWorker />` placement outside `<body>` in `app/layout.tsx`, and switched to offline-safe CSS font tokens so production builds do not fail without Google Fonts network access.
 - Verified `npm run lint`, `npx tsc --noEmit`, and `npm run build`.
 
+## Person B — B2 admin mocks (`feat/admin-mocks`)
+
+- Generated `frontend/mocks/admin.ts`: in-memory mocks for `/api/auth/login/` + `/api/auth/me/` (users `mieszkaniec` / `szkola` / `mosir`, any non-empty password; token `mock-token:<username>`), school blocks/closed dates/restrictions (CRUD, Polish 400 errors for overlap and start >= end, 403 for another school's facility), operator reservations (all 4 statuses, facility/date/status filters), access events (granted + denied), alerts (one unresolved `wrong_attempts`), facility price PATCH, check-in POST, and a fallback `GET /api/facilities/` (school admins see only their school's facilities). Role checks return 401/403 so the guards can be tested.
+- Sample dates are generated relative to "now" so the date filter shows data for today.
+- Added `LoginRequest`, `LoginResponse`, `OperatorReservation` and `AlertType` to the Person B section of `types/index.ts` (shared file, flagged to Person A).
+- Verified: tsc, lint and build pass; ran a Node smoke test against every route (login, role checks, CRUD, filters, overlap and validation errors, non-admin paths fall through to `handled: false`).
 ## Person B — B1 UI kit (`feat/ui-kit`)
 
 - Generated `frontend/components/ui/`: `Button` (primary/secondary/danger, `loading`, `disabled`, sizes), `Card`, `Spinner` + `PageSpinner`, `ErrorBox` (optional retry), `EmptyState` (optional action), `StatusBadge` (Polish labels, colour + icon + text), and an `index.ts` barrel. Tailwind only, using the shared theme colours (`forest`, `line`, `surface`, `muted`).
