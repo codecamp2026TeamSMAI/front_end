@@ -21,3 +21,9 @@
 - Built `/facilities/[id]` page with 5s `usePolling` status refresh, `<input type="date">` defaulting to today in `Europe/Warsaw`, API-driven slot grid (rendering only server-returned slots with disabled non-free states and `reason` text), sticky booking summary bar with "Zarezerwuj", and HTTP 409 handling ("Ktoś właśnie zajął ten termin. Wybierz inny.") with automatic slot reload.
 - Caught and fixed potential loading-spinner flicker during background polling when an initial fetch fails by using `hasLoadedFacilityRef`.
 - Verified `npm run lint` and `npx tsc --noEmit`.
+
+## A4, A5 & A6: Payment, QR Ticket, and My Reservations
+- Built `/reservations/[id]/pay` (A4) with server-driven `expires_at` countdown, paid auto-redirect to ticket, mock "Zapłać" flow, and automatic refetch on countdown 0 or payment error displaying the S2 screen ("Rezerwacja wygasła, termin wrócił do puli" + "Wybierz ponownie").
+- Built `/reservations/[id]/ticket` (A5) on a high-contrast pure white card with `QRCodeSVG` (`qr_payload`), large monospace code with copy button, validity window (`Europe/Warsaw`), live start/end countdown, Polish status badge (Aktywny / Unieważniony / Wygasły), and quick link to the facility's lock simulator.
+- Built `/reservations` (A6) listing `/api/reservations/mine/` mapped with facility details, direct links to ticket/payment, live hold countdowns, inline cancellation confirmation (`DELETE /api/reservations/{id}/`), and loading/error/empty states.
+- Verified `npm run lint` and `npx tsc --noEmit`.
