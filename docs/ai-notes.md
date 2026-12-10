@@ -17,3 +17,10 @@
 - Sample dates are generated relative to "now" so the date filter shows data for today.
 - Added `LoginRequest`, `LoginResponse`, `OperatorReservation` and `AlertType` to the Person B section of `types/index.ts` (shared file, flagged to Person A).
 - Verified: tsc, lint and build pass; ran a Node smoke test against every route (login, role checks, CRUD, filters, overlap and validation errors, non-admin paths fall through to `handled: false`).
+
+## Person B — B3 auth (`feat/auth`)
+
+- Generated `frontend/lib/auth/AuthContext.tsx`: `AuthProvider` + `useAuth()` returning `{user, loading, login, logout}`. On start it calls `/api/auth/me/` only if a token exists and clears the token on failure; `login` returns the user so the login page can redirect by role; `ROLE_HOME` maps each role to its landing page.
+- Wrapped `children` in `<AuthProvider>` in `app/layout.tsx` (stays a server component; shared file, flagged to Person A). Prettier also re-wrapped one existing line there.
+- Known issue flagged to Person A: `apiFetch` redirects to `/login` on any 401 except `/api/locks/` and login, so a stale token makes `/api/auth/me/` redirect away from public pages such as `/lock/...`. Suggested fix: add `/api/auth/me/` to `isAuthRedirectExempt` in `lib/api/client.ts`.
+- Verified: tsc, lint and build pass. Runtime check is done together with the login page (B5).
