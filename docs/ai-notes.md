@@ -10,3 +10,8 @@
 - Created shared contract modules: `types/index.ts` (resident + Person B domain types), `lib/auth/token.ts`, `lib/api/errors.ts`, `lib/api/client.ts` (Bearer auth, 204 handling, `ApiError`, 401 redirect with exemptions for `/api/locks/` and `/api/auth/login/`, mock router hook), `lib/hooks/usePolling.ts`, `lib/format/time.ts` (`Europe/Warsaw` + `pl-PL`), `mocks/index.ts`, `mocks/resident.ts` (stub), `mocks/admin.ts` (stub for Person B), and placeholders for all routes.
 - Caught and fixed invalid `<RegisterServiceWorker />` placement outside `<body>` in `app/layout.tsx`, and switched to offline-safe CSS font tokens so production builds do not fail without Google Fonts network access.
 - Verified `npm run lint`, `npx tsc --noEmit`, and `npm run build`.
+
+## A1: Resident API Mocks (`mocks/resident.ts`)
+- Implemented stateful typed mocks for all resident endpoints with 5 Lublin facilities (Orlik przy ul. Husarskiej, Pływalnia SP 5, Orlik Czechów SP 16, Sala gimnastyczna SP 23, Hala IX LO) covering all 3 facility types and all 4 statuses.
+- Added dynamic availability slots in `Europe/Warsaw` local hours across all 4 states (`free`, `booked`, `school_hours`, `closed`), automatic hold expiration (including seeded ~30s expiring reservation #102 for S2 and 45s holds for newly booked slots), deterministic 409 race-conflict slot (facility 1 at 19:00), seeded paid reservation #101 with valid lock code `SPD-4821`, and lock simulator rate limiting (429 after 5 failed attempts or code `429`).
+- Verified `npm run lint` and `npx tsc --noEmit`.
