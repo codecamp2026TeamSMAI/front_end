@@ -15,3 +15,9 @@
 - Implemented stateful typed mocks for all resident endpoints with 5 Lublin facilities (Orlik przy ul. Husarskiej, Pływalnia SP 5, Orlik Czechów SP 16, Sala gimnastyczna SP 23, Hala IX LO) covering all 3 facility types and all 4 statuses.
 - Added dynamic availability slots in `Europe/Warsaw` local hours across all 4 states (`free`, `booked`, `school_hours`, `closed`), automatic hold expiration (including seeded ~30s expiring reservation #102 for S2 and 45s holds for newly booked slots), deterministic 409 race-conflict slot (facility 1 at 19:00), seeded paid reservation #101 with valid lock code `SPD-4821`, and lock simulator rate limiting (429 after 5 failed attempts or code `429`).
 - Verified `npm run lint` and `npx tsc --noEmit`.
+
+## A2 & A3: Facilities List and Detail (`/facilities`, `/facilities/[id]`)
+- Built mobile-first `/facilities` page with facility cards (Polish type labels: Basen / Orlik / Sala gimnastyczna, address, hourly price, status badge), type filter pills, and loading/error/empty states.
+- Built `/facilities/[id]` page with 5s `usePolling` status refresh, `<input type="date">` defaulting to today in `Europe/Warsaw`, API-driven slot grid (rendering only server-returned slots with disabled non-free states and `reason` text), sticky booking summary bar with "Zarezerwuj", and HTTP 409 handling ("Ktoś właśnie zajął ten termin. Wybierz inny.") with automatic slot reload.
+- Caught and fixed potential loading-spinner flicker during background polling when an initial fetch fails by using `hasLoadedFacilityRef`.
+- Verified `npm run lint` and `npx tsc --noEmit`.
