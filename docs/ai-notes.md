@@ -17,3 +17,8 @@
 - Sample dates are generated relative to "now" so the date filter shows data for today.
 - Added `LoginRequest`, `LoginResponse`, `OperatorReservation` and `AlertType` to the Person B section of `types/index.ts` (shared file, flagged to Person A).
 - Verified: tsc, lint and build pass; ran a Node smoke test against every route (login, role checks, CRUD, filters, overlap and validation errors, non-admin paths fall through to `handled: false`).
+## Person B — B1 UI kit (`feat/ui-kit`)
+
+- Generated `frontend/components/ui/`: `Button` (primary/secondary/danger, `loading`, `disabled`, sizes), `Card`, `Spinner` + `PageSpinner`, `ErrorBox` (optional retry), `EmptyState` (optional action), `StatusBadge` (Polish labels, colour + icon + text), and an `index.ts` barrel. Tailwind only, using the shared theme colours (`forest`, `line`, `surface`, `muted`).
+- Mistake caught: `CardProps` extended `HTMLAttributes` while redefining `title` as `ReactNode`, which clashed with the native `title: string` attribute. Fixed with `Omit<..., "title">`.
+- Verified: `npx tsc --noEmit`, `npm run lint`, `prettier --check` and `npm run build` all pass.
