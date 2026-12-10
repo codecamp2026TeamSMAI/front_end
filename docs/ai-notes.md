@@ -33,3 +33,9 @@
 - Displays facility name, large uppercase monospace access-code input, and "Otwórz" button posting to `POST /api/locks/{facility_id}/open/`.
 - Implemented full-screen green "OTWARTE" and full-screen red "ODMOWA" screens with reason text, HTTP 429 handling ("Zbyt wiele prób, spróbuj później"), and automatic 5-second reset back to the idle screen.
 - Verified `npm run lint` and `npx tsc --noEmit`.
+
+## A8: Interactive Leaflet Map on `/facilities`
+- Created client-only `components/resident/FacilityMap.tsx` using `react-leaflet` + OpenStreetMap tiles, loaded via `next/dynamic(..., { ssr: false })`.
+- Used custom `L.divIcon` status-colored pins (avoiding broken default webpack marker PNG paths), automatic bounds fitting for Lublin facilities, and popups linking directly to `/facilities/[id]`.
+- Added "Lista / Mapa" toggle on `/facilities` synced with facility type filters.
+- Verified `npm run lint`, `npx tsc --noEmit`, and `npm run build`.

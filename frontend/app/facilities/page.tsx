@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { FacilityCard } from "@/components/resident/FacilityCard";
 import { FACILITY_TYPE_LABELS } from "@/components/resident/labels";
@@ -12,7 +13,13 @@ import {
 import { ApiError, apiFetch } from "@/lib/api/client";
 import type { Facility, FacilityType } from "@/types";
 
+const FacilityMap = dynamic(() => import("@/components/resident/FacilityMap"), {
+  ssr: false,
+  loading: () => <ResidentLoading label="Wczytuję mapę obiektów..." />,
+});
+
 type TypeFilter = "all" | FacilityType;
+type ViewMode = "list" | "map";
 
 const FILTER_OPTIONS: { value: TypeFilter; label: string }[] = [
   { value: "all", label: "Wszystkie" },
@@ -26,6 +33,7 @@ export default function FacilitiesPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
+  const [viewMode, setViewMode] = useState<ViewMode>("list");
 
   const loadFacilities = useCallback(async () => {
     setLoading(true);
@@ -60,16 +68,50 @@ export default function FacilitiesPage() {
       <ResidentHeader />
 
       <main className="mx-auto max-w-3xl px-4 pt-6">
-        <div className="flex flex-col gap-1">
-          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted">
-            Lublin • Obiekty szkolne po lekcjach
-          </p>
-          <h1 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-            Wybierz obiekt sportowy
-          </h1>
-          <p className="text-sm text-muted">
-            Dotknij obiektu, aby zobaczyć wolne godziny i zarezerwować termin.
-          </p>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="flex flex-col gap-1">
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted">
+              Lublin • Obiekty szkolne po lekcjach
+            </p>
+            <h1 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+              Wybierz obiekt sportowy
+            </h1>
+            <p className="text-sm text-muted">
+              Dotknij obiektu, aby zobaczyć wolne godziny i zarezerwować termin.
+            </p>
+          </div>
+
+          {/* Lista / Mapa view toggle */}
+          <div
+            className="inline-flex rounded-xl border border-line bg-surface p-1"
+            role="group"
+            aria-label="Tryb widoku obiektów"
+          >
+            <button
+              type="button"
+              onClick={() => setViewMode("list")}
+              aria-pressed={viewMode === "list"}
+              className={`min-h-9 rounded-lg px-3.5 py-1.5 text-xs font-bold transition ${
+                viewMode === "list"
+                  ? "bg-ink text-white shadow-xs"
+                  : "text-muted hover:text-ink"
+              }`}
+            >
+              Lista
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("map")}
+              aria-pressed={viewMode === "map"}
+              className={`min-h-9 rounded-lg px-3.5 py-1.5 text-xs font-bold transition ${
+                viewMode === "map"
+                  ? "bg-ink text-white shadow-xs"
+                  : "text-muted hover:text-ink"
+              }`}
+            >
+              Mapa
+            </button>
+          </div>
         </div>
 
         <div
@@ -108,7 +150,10 @@ export default function FacilitiesPage() {
           })}
         </div>
 
-        <section className="mt-5" aria-label="Lista obiektów sportowych">
+        <section
+          className="mt-5"
+          aria-label={viewMode === "map" ? "Mapa obiektów sportowych" : "Lista obiektów sportowych"}
+        >
           {loading && <ResidentLoading label="Wczytuję listę obiektów w Lublinie..." />}
 
           {!loading && error && (
@@ -133,12 +178,16 @@ export default function FacilitiesPage() {
             />
           )}
 
-          {!loading && !error && filteredFacilities.length > 0 && (
+          {!loading && !error && filteredFacilities.length > 0 && viewMode === "list" && (
             <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
               {filteredFacilities.map((facility) => (
                 <FacilityCard key={facility.id} facility={facility} />
               ))}
             </div>
+          )}
+
+          {!loading && !error && filteredFacilities.length > 0 && viewMode === "map" && (
+            <FacilityMap facilities={filteredFacilities} />
           )}
         </section>
       </main>
