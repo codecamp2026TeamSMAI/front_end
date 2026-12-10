@@ -10,3 +10,9 @@
 - Created shared contract modules: `types/index.ts` (resident + Person B domain types), `lib/auth/token.ts`, `lib/api/errors.ts`, `lib/api/client.ts` (Bearer auth, 204 handling, `ApiError`, 401 redirect with exemptions for `/api/locks/` and `/api/auth/login/`, mock router hook), `lib/hooks/usePolling.ts`, `lib/format/time.ts` (`Europe/Warsaw` + `pl-PL`), `mocks/index.ts`, `mocks/resident.ts` (stub), `mocks/admin.ts` (stub for Person B), and placeholders for all routes.
 - Caught and fixed invalid `<RegisterServiceWorker />` placement outside `<body>` in `app/layout.tsx`, and switched to offline-safe CSS font tokens so production builds do not fail without Google Fonts network access.
 - Verified `npm run lint`, `npx tsc --noEmit`, and `npm run build`.
+
+## Person B — B1 UI kit (`feat/ui-kit`)
+
+- Generated `frontend/components/ui/`: `Button` (primary/secondary/danger, `loading`, `disabled`, sizes), `Card`, `Spinner` + `PageSpinner`, `ErrorBox` (optional retry), `EmptyState` (optional action), `StatusBadge` (Polish labels, colour + icon + text), and an `index.ts` barrel. Tailwind only, using the shared theme colours (`forest`, `line`, `surface`, `muted`).
+- Mistake caught: `CardProps` extended `HTMLAttributes` while redefining `title` as `ReactNode`, which clashed with the native `title: string` attribute. Fixed with `Omit<..., "title">`.
+- Verified: `npx tsc --noEmit`, `npm run lint`, `prettier --check` and `npm run build` all pass.
