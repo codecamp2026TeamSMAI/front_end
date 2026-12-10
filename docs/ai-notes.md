@@ -49,3 +49,13 @@
 - Mistake caught (screenshot): the hours table's min-width stretched the whole one-column grid past 375 px. Fixed with `grid-cols-[minmax(0,1fr)]` so only the table scrolls.
 - Mistake in my own test setup: stopping headless Edge by PID didn't close it, so later runs reused an already-logged-in browser and clicks landed on the wrong page (looked like the form "submitted itself"). Fixed cleanup to stop Edge by its profile folder; re-ran everything in clean browsers. Also switched form setters to functional updates (harmless, safer).
 - Verified: tsc, lint, build pass. Headless Edge at 375 px against mocks: auth suite 21/21, school suite 23/23 (facility filter, CRUD, client and API validation errors, duplicate date, restrictions save + persistence, no horizontal overflow).
+
+## Person B — B13 PWA (`feat/pwa`)
+
+- `app/manifest.ts` (Next.js `MetadataRoute.Manifest`, served at `/manifest.webmanifest`): name, short_name, `start_url: "/"`, `display: "standalone"`, theme/background `#f5f5ef`, 192/512 PNG icons + a 512 maskable icon. Replaces the starter `public/manifest.webmanifest` (two files would clash on the same URL).
+- Icons in `public/icons/` (192, 512, maskable 512, 180 apple-touch-icon) rendered from the existing `public/icon.svg` with headless Edge, so no image library was added. "any" icons keep transparent rounded corners; maskable/apple are full-bleed with the bolt inside the safe zone.
+- `public/sw.js` rewritten: cache-first for static assets only (`/_next/static/`, `/icons/`, static file extensions without a query); never `/api/`, HTML pages or cross-origin requests. Old caches are deleted on activate. The starter SW cached `/` (HTML), which went against the "static only" rule.
+- `components/pwa/RegisterSW.tsx` registers `/sw.js` after `load`, production only. Replaces the starter `app/register-sw.tsx`.
+- `app/layout.tsx` (shared): uses `RegisterSW`, adds icons + apple-touch-icon metadata, drops the manual `manifest` link (Next adds it from `app/manifest.ts`), and adds `viewportFit: "cover"` so `env(safe-area-inset-bottom)` in the resident bottom nav works on iPhones.
+- Verified on a production build (`next build && next start`) with headless Edge, 20/20 checks: manifest fields and icons served as PNG, head tags (manifest, apple-touch-icon, theme-color, viewport-fit, apple web app capable), SW activated and controlling the page, cache holds only static files (no `/api/`, no HTML), `Page.getInstallabilityErrors` returns none, login still works with the SW active.
+- Not verified yet: real "Add to home screen" on Android Chrome and iOS Safari (needs a phone and HTTPS, e.g. a deployed preview).
