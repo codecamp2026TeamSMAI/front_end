@@ -83,6 +83,30 @@ export interface User {
   school_id: number | null;
 }
 
+export interface LoginRequest {
+  username: string;
+  password: string;
+}
+
+export interface LoginResponse {
+  access: string;
+  user: User;
+}
+
+/** Reservation as seen by the MOSiR operator (GET /api/operator/reservations/). */
+export interface OperatorReservation {
+  id: number;
+  facility: number;
+  /** [ASSUMED] username of the resident who booked. */
+  user: string;
+  start: string;
+  end: string;
+  status: ReservationStatus;
+  price: number;
+}
+
+export type AlertType = "wrong_attempts";
+
 export interface SchoolBlock {
   id: number;
   facility: number;
@@ -115,7 +139,8 @@ export interface AccessEvent {
 export interface Alert {
   id: number;
   facility: number;
-  type: string;
+  /** Known values in AlertType; kept open in case the backend adds more. */
+  type: AlertType | (string & {});
   created_at: string;
   resolved: boolean;
 }

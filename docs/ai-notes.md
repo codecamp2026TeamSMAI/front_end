@@ -10,3 +10,10 @@
 - Created shared contract modules: `types/index.ts` (resident + Person B domain types), `lib/auth/token.ts`, `lib/api/errors.ts`, `lib/api/client.ts` (Bearer auth, 204 handling, `ApiError`, 401 redirect with exemptions for `/api/locks/` and `/api/auth/login/`, mock router hook), `lib/hooks/usePolling.ts`, `lib/format/time.ts` (`Europe/Warsaw` + `pl-PL`), `mocks/index.ts`, `mocks/resident.ts` (stub), `mocks/admin.ts` (stub for Person B), and placeholders for all routes.
 - Caught and fixed invalid `<RegisterServiceWorker />` placement outside `<body>` in `app/layout.tsx`, and switched to offline-safe CSS font tokens so production builds do not fail without Google Fonts network access.
 - Verified `npm run lint`, `npx tsc --noEmit`, and `npm run build`.
+
+## Person B — B2 admin mocks (`feat/admin-mocks`)
+
+- Generated `frontend/mocks/admin.ts`: in-memory mocks for `/api/auth/login/` + `/api/auth/me/` (users `mieszkaniec` / `szkola` / `mosir`, any non-empty password; token `mock-token:<username>`), school blocks/closed dates/restrictions (CRUD, Polish 400 errors for overlap and start >= end, 403 for another school's facility), operator reservations (all 4 statuses, facility/date/status filters), access events (granted + denied), alerts (one unresolved `wrong_attempts`), facility price PATCH, check-in POST, and a fallback `GET /api/facilities/` (school admins see only their school's facilities). Role checks return 401/403 so the guards can be tested.
+- Sample dates are generated relative to "now" so the date filter shows data for today.
+- Added `LoginRequest`, `LoginResponse`, `OperatorReservation` and `AlertType` to the Person B section of `types/index.ts` (shared file, flagged to Person A).
+- Verified: tsc, lint and build pass; ran a Node smoke test against every route (login, role checks, CRUD, filters, overlap and validation errors, non-admin paths fall through to `handled: false`).
