@@ -115,7 +115,7 @@ export default function FacilitiesPage() {
         </div>
 
         <div
-          className="mt-5 flex gap-2 overflow-x-auto pb-1"
+          className="mt-5 flex flex-wrap gap-2"
           role="group"
           aria-label="Filtruj według typu obiektu"
         >

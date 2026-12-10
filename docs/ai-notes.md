@@ -39,3 +39,14 @@
 - Used custom `L.divIcon` status-colored pins (avoiding broken default webpack marker PNG paths), automatic bounds fitting for Lublin facilities, and popups linking directly to `/facilities/[id]`.
 - Added "Lista / Mapa" toggle on `/facilities` synced with facility type filters.
 - Verified `npm run lint`, `npx tsc --noEmit`, and `npm run build`.
+
+## A9: Polish & End-to-End 375 px Mobile Verification
+- Verified full resident workflow at 375×812 mobile viewport against a production build (`npm run build && npm run start`):
+  - Root redirect `/` → `/facilities`, 5 Lublin facilities, type filters, and Leaflet "Mapa" / "Lista" toggle.
+  - 409 conflict on `/facilities/1` (`19:00–20:00`) displaying "Ktoś właśnie zajął ten termin. Wybierz inny." and reloading slot as "Zajęte".
+  - S1 happy path: reserve `17:00–18:00` → live payment countdown → mock pay → high-contrast white QR ticket (`QRCodeSVG` + monospace code) → `/lock/1` full-screen green "OTWARTE".
+  - Lock simulator negative cases: wrong code → full-screen red "ODMOWA" + reason; `429` → "Zbyt wiele prób, spróbuj później".
+  - S2 hold expiration: `/reservations/102/pay` showing "Rezerwacja wygasła, termin wrócił do puli" + "Wybierz ponownie" returning to `/facilities/2` with the `18:00–19:00` slot freed back to "Wolny".
+  - `/reservations` list and confirmed inline cancellation updating reservation status to "Anulowana".
+- Caught and fixed two 375 px mobile polish details from visual testing: prevented brand text wrapping in `ResidentHeader` and switched `/facilities` filter chips from horizontal scroll to `flex-wrap`.
+- Final verification: `npm run lint`, `npx tsc --noEmit`, and `npm run build` all pass cleanly.

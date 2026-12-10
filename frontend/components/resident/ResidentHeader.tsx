@@ -17,11 +17,11 @@ export function ResidentHeader() {
       <div className="mx-auto flex h-14 max-w-3xl items-center justify-between px-4">
         <Link
           href="/facilities"
-          className="inline-flex items-center gap-2.5 font-display text-base font-bold tracking-tight text-ink"
+          className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap font-display text-sm font-bold tracking-tight text-ink sm:text-base"
           aria-label="Sport po dzwonku — lista obiektów"
         >
           <span
-            className="grid h-8 w-8 place-items-center rounded-lg bg-lime text-base font-bold text-ink"
+            className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-lime text-sm font-bold text-ink sm:h-8 sm:w-8 sm:text-base"
             aria-hidden="true"
           >
             S
