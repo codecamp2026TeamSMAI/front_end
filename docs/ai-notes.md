@@ -59,3 +59,13 @@
 - `app/layout.tsx` (shared): uses `RegisterSW`, adds icons + apple-touch-icon metadata, drops the manual `manifest` link (Next adds it from `app/manifest.ts`), and adds `viewportFit: "cover"` so `env(safe-area-inset-bottom)` in the resident bottom nav works on iPhones.
 - Verified on a production build (`next build && next start`) with headless Edge, 20/20 checks: manifest fields and icons served as PNG, head tags (manifest, apple-touch-icon, theme-color, viewport-fit, apple web app capable), SW activated and controlling the page, cache holds only static files (no `/api/`, no HTML), `Page.getInstallabilityErrors` returns none, login still works with the SW active.
 - Not verified yet: real "Add to home screen" on Android Chrome and iOS Safari (needs a phone and HTTPS, e.g. a deployed preview).
+## Person B — B10–B12 MOSiR panel (`feat/operator-panel`)
+
+- `/operator/reservations`: table (facility name, user, date, time range, status badge, PLN price) with facility / date / status filters sent as query params, "Dzisiaj" and "Wyczyść" buttons, empty state for no results.
+- `/operator/access-events`: table (time, facility, code in monospace, green "Wpuszczono" / red "Odmowa" with icons, reason), polled every 5 s with `usePolling`; facility filter remounts the log so polling restarts immediately. A failed poll keeps the last data and shows a warning.
+- `/operator/alerts`: unresolved first and highlighted, "5 błędnych prób kodu" for `wrong_attempts` (unknown types shown raw), "Oznacz jako rozwiązany" -> `PATCH {resolved: true}`, polled every 10 s.
+- S6: `components/nav/OperatorHeader.tsx` polls alerts every 10 s and shows the unresolved count as a badge on "Alerty"; the alerts page fires an event after resolving so the badge updates at once.
+- Added `components/ui/ReservationStatusBadge.tsx` (Polish labels, colour + icon + text; Person A can reuse it).
+- Mock: the access-events endpoint now adds a random lock attempt every ~15 s so polling is visible in demos.
+- Mistakes caught in my own browser test: one check picked the header menu's first `<li>` instead of the alerts list, and the polling check passed vacuously (counted 0 rows while the table was reloading). Fixed both; the polling check now really sees 5 -> 6 rows.
+- Verified: tsc, lint, build pass; headless Edge at 375 px against mocks, 20/20 checks (filters, empty state, status labels, polling, resolve + instant badge update, no overflow).
