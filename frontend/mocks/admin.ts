@@ -358,6 +358,14 @@ export async function handleAdminMock(
 
   await delay(250);
 
+  // Test switch for error states: localStorage.spd_mock_fail = "/api/school/" makes every
+  // matching request fail with 500. Remove the key to go back to normal.
+  const failPrefix =
+    typeof window !== "undefined" ? window.localStorage.getItem("spd_mock_fail") : null;
+  if (failPrefix && p.startsWith(failPrefix)) {
+    throw new ApiError(500, "Serwer chwilowo nie odpowiada (symulacja). Spróbuj ponownie.");
+  }
+
   // --- auth ---------------------------------------------------------------
   if (p === "/api/auth/login/" && method === "POST") {
     const b = asRecord(body);

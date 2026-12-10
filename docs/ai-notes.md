@@ -69,3 +69,15 @@
 - Mock: the access-events endpoint now adds a random lock attempt every ~15 s so polling is visible in demos.
 - Mistakes caught in my own browser test: one check picked the header menu's first `<li>` instead of the alerts list, and the polling check passed vacuously (counted 0 rows while the table was reloading). Fixed both; the polling check now really sees 5 -> 6 rows.
 - Verified: tsc, lint, build pass; headless Edge at 375 px against mocks, 20/20 checks (filters, empty state, status labels, polling, resolve + instant badge update, no overflow).
+
+## Person B — B16 polish (`feat/polish`)
+
+- Added a test switch to `mocks/admin.ts`: `localStorage.spd_mock_fail = "<path prefix>"` makes matching mock requests fail with 500, so error states can be checked without a backend. Remove the key to return to normal.
+- Full sweep on merged `main` with headless Edge at 375 px, against mocks:
+  - auth 21/21 (each role's redirect, guards, "Brak dostępu", `/login` while logged in, logout, stale token, `/lock` public),
+  - school 23/23, operator 20/20,
+  - error/empty/loading 33/33 checks: every admin page shows a Polish error box with a working "Spróbuj ponownie" (no stack traces), failed delete/resolve keep the data, a failed poll keeps the last data with a warning and recovers, login 500 shows the server message instead of "wrong password", empty state for a facility with no blocks, spinners shown while loading, nothing wider than 375 px.
+  - PWA 20/20 was run on the PWA branch's production build (unchanged since).
+- `tsc --noEmit`, `npm run lint` and `next build` pass. `prettier --check` reports only CRLF line endings on Windows checkouts (`--end-of-line auto` passes); suggested a repo `.gitattributes` with `* text=auto eol=lf` to the team.
+- Still open (Person A's shared file): `lib/api/client.ts` redirects to `/login` on a 401 from `/api/auth/me/`, so a stale token on a public page (`/lock/...`) kicks the user to the login page. Fix: add `/api/auth/me/` to `isAuthRedirectExempt`.
+- Mistake caught in my own test: the loading-spinner check ran after my helper's 1.5 s wait, when the 250 ms mock delay had already finished. Re-checked by navigating without the wait; spinners do show.
