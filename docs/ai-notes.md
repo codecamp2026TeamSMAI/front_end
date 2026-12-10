@@ -81,3 +81,9 @@
 - `tsc --noEmit`, `npm run lint` and `next build` pass. `prettier --check` reports only CRLF line endings on Windows checkouts (`--end-of-line auto` passes); suggested a repo `.gitattributes` with `* text=auto eol=lf` to the team.
 - Still open (Person A's shared file): `lib/api/client.ts` redirects to `/login` on a 401 from `/api/auth/me/`, so a stale token on a public page (`/lock/...`) kicks the user to the login page. Fix: add `/api/auth/me/` to `isAuthRedirectExempt`.
 - Mistake caught in my own test: the loading-spinner check ran after my helper's 1.5 s wait, when the 250 ms mock delay had already finished. Re-checked by navigating without the wait; spinners do show.
+
+## Person B — shared fixes (`fix/shared-client-and-eol`, review by Person A)
+
+- `lib/api/client.ts` (Person A's file, minimal change): added `/api/auth/me/` to `isAuthRedirectExempt`, so a stale token no longer redirects public pages (`/lock/...`) to `/login`; `AuthProvider` clears the token and `RequireRole` still redirects protected pages. Also stopped forcing `Content-Type: application/json` when the body is `FormData` (multipart check-in photo needs the browser-set boundary).
+- Added `.gitattributes` (`* text=auto eol=lf`, PNG etc. binary). The index was already all LF, so no file contents change; Windows working copies now match Prettier.
+- Verified: new regression test (stale token: `/lock/1` stays public and the token is cleared; `/operator/alerts` still redirects to `/login`) and the auth suite 21/21; tsc and lint pass. Prettier still flags one pre-existing long line in `client.ts` that I left untouched.

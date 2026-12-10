@@ -5,7 +5,13 @@ import { ApiError } from "./errors";
 export { ApiError } from "./errors";
 
 function isAuthRedirectExempt(path: string): boolean {
-  return path.startsWith("/api/locks/") || path.startsWith("/api/auth/login/");
+  // /api/auth/me/ is the silent session check on app start (AuthProvider). A stale token
+  // must not redirect public pages such as /lock/... to /login; AuthProvider clears it instead.
+  return (
+    path.startsWith("/api/locks/") ||
+    path.startsWith("/api/auth/login/") ||
+    path.startsWith("/api/auth/me/")
+  );
 }
 
 function handleUnauthorized(path: string): void {
@@ -64,7 +70,8 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
   }
 
   const headers = new Headers(options.headers);
-  if (!headers.has("Content-Type")) {
+  // FormData (multipart, e.g. check-in photo) needs the browser to set the boundary itself.
+  if (!headers.has("Content-Type") && !(options.body instanceof FormData)) {
     headers.set("Content-Type", "application/json");
   }
   headers.set("Accept", "application/json");
