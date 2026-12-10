@@ -16,3 +16,4 @@ export { FacilitySelect, facilityName } from "./FacilitySelect";
 export type { FacilitySelectProps } from "./FacilitySelect";
 export { useApiData, useFacilities, getErrorMessage } from "./data";
 export type { ApiData } from "./data";
+export { ReservationStatusBadge, reservationStatusLabels } from "./ReservationStatusBadge";
