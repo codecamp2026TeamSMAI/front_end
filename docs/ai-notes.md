@@ -27,3 +27,9 @@
 - Built `/reservations/[id]/ticket` (A5) on a high-contrast pure white card with `QRCodeSVG` (`qr_payload`), large monospace code with copy button, validity window (`Europe/Warsaw`), live start/end countdown, Polish status badge (Aktywny / Unieważniony / Wygasły), and quick link to the facility's lock simulator.
 - Built `/reservations` (A6) listing `/api/reservations/mine/` mapped with facility details, direct links to ticket/payment, live hold countdowns, inline cancellation confirmation (`DELETE /api/reservations/{id}/`), and loading/error/empty states.
 - Verified `npm run lint` and `npx tsc --noEmit`.
+
+## A7: Public Lock Simulator (`/lock/[facilityId]`)
+- Built standalone public `/lock/[facilityId]` kiosk page requiring no login.
+- Displays facility name, large uppercase monospace access-code input, and "Otwórz" button posting to `POST /api/locks/{facility_id}/open/`.
+- Implemented full-screen green "OTWARTE" and full-screen red "ODMOWA" screens with reason text, HTTP 429 handling ("Zbyt wiele prób, spróbuj później"), and automatic 5-second reset back to the idle screen.
+- Verified `npm run lint` and `npx tsc --noEmit`.
