@@ -252,6 +252,24 @@ const alerts: Alert[] = [
   { id: 2, facility: 1, type: "wrong_attempts", created_at: minutesAgo(60 * 26), resolved: true },
 ];
 
+// Simulates live lock traffic so the 5 s polling in the access log visibly updates.
+const LIVE_EVENT_EVERY_MS = 15_000;
+let lastLiveEventAt = Date.now();
+
+function maybeAddLiveEvent(): void {
+  if (Date.now() - lastLiveEventAt < LIVE_EVENT_EVERY_MS) return;
+  lastLiveEventAt = Date.now();
+  const granted = Math.random() < 0.6;
+  accessEvents.push({
+    id: newId(),
+    facility: mockFacilities[Math.floor(Math.random() * mockFacilities.length)].id,
+    code_entered: String(Math.floor(100000 + Math.random() * 900000)),
+    result: granted ? "granted" : "denied",
+    reason: granted ? "Kod poprawny" : "Nieprawidłowy kod",
+    timestamp: new Date().toISOString(),
+  });
+}
+
 // ---------------------------------------------------------------------------
 // Validation helpers
 // ---------------------------------------------------------------------------
@@ -488,6 +506,7 @@ export async function handleAdminMock(
 
   if (p === "/api/operator/access-events/" && method === "GET") {
     requireRole("mosir_admin");
+    maybeAddLiveEvent();
     const facility = q.get("facility");
     return ok(
       accessEvents
