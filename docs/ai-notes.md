@@ -29,3 +29,12 @@
 - Generated `frontend/components/ui/`: `Button` (primary/secondary/danger, `loading`, `disabled`, sizes), `Card`, `Spinner` + `PageSpinner`, `ErrorBox` (optional retry), `EmptyState` (optional action), `StatusBadge` (Polish labels, colour + icon + text), and an `index.ts` barrel. Tailwind only, using the shared theme colours (`forest`, `line`, `surface`, `muted`).
 - Mistake caught: `CardProps` extended `HTMLAttributes` while redefining `title` as `ReactNode`, which clashed with the native `title: string` attribute. Fixed with `Omit<..., "title">`.
 - Verified: `npx tsc --noEmit`, `npm run lint`, `prettier --check` and `npm run build` all pass.
+
+## Person B — B4 guards, B5 login, B6 navigation (`feat/login-guards-nav`)
+
+- Generated `components/nav/RequireRole.tsx` (spinner while loading, redirect to `/login` when logged out, "Brak dostępu" for the wrong role), `AdminHeader.tsx` (title, links with optional badge, username, "Wyloguj"; links scroll sideways on phones), `ResidentBottomNav.tsx` ("Obiekty", "Moje rezerwacje", "Wyloguj").
+- Layouts: `app/school/layout.tsx` (`school_admin`), `app/operator/layout.tsx` (`mosir_admin`), and the two resident layouts `app/facilities/layout.tsx` + `app/reservations/layout.tsx` (`resident`; created once, Person A informed). `/school` and `/operator` redirect to their first page; placeholder pages for B7–B12.
+- `/login`: required-field validation, loading button, "Nieprawidłowy login lub hasło." on 400/401, redirect by role (also for an already logged-in user).
+- Mistake caught by the browser test: the "Brak dostępu" screen had no way to log out, so a user logged in with the wrong role was stuck. Added "Wyloguj i zmień konto".
+- Mistake caught: running Prettier on whole folders rewrote Person A's files (only CRLF -> LF line endings, from `core.autocrlf=true`). Reverted; Prettier is now run only on my own files.
+- Verified: tsc, lint and build pass. Headless Edge test at 375 px against the mocks (21 checks): logged-out redirects, validation, wrong password, each role's redirect, wrong-role "Brak dostępu", `/login` while logged in, logout clears the token, session restored on reload, stale token -> `/login`, `/lock/1` stays public.
