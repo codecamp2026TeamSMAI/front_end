@@ -1,5 +1,12 @@
 # AI notes
 
+## Initial repo bootstrap
 - Generated the initial Next.js App Router frontend scaffold, Polish mobile-first landing page, sample facility cards, PWA manifest/service worker, and frontend environment example.
 - Verified `npm run lint`, `npm run build`, and `npm audit`; all pass with zero reported vulnerabilities. Patched PostCSS is pinned through npm overrides to avoid the vulnerable version bundled by Next.js 15.
-- Known limitation: facility content is presentation-only seed data; authentication, live availability, bookings, and API integration are not implemented yet.
+
+## Shared Setup (Person A)
+- Migrated Next.js App Router to root `app/` (`--no-src-dir` structure matching the Person A / Person B file-ownership contract) while preserving existing PWA files (`public/sw.js`, `public/manifest.webmanifest`, `public/icon.svg`, `app/register-sw.tsx`).
+- Added Tailwind CSS v4 (`@tailwindcss/postcss`), Prettier (`.prettierrc`), and allowed resident dependencies (`qrcode.react`, `leaflet`, `react-leaflet`, `@types/leaflet`).
+- Created shared contract modules: `types/index.ts` (resident + Person B domain types), `lib/auth/token.ts`, `lib/api/errors.ts`, `lib/api/client.ts` (Bearer auth, 204 handling, `ApiError`, 401 redirect with exemptions for `/api/locks/` and `/api/auth/login/`, mock router hook), `lib/hooks/usePolling.ts`, `lib/format/time.ts` (`Europe/Warsaw` + `pl-PL`), `mocks/index.ts`, `mocks/resident.ts` (stub), `mocks/admin.ts` (stub for Person B), and placeholders for all routes.
+- Caught and fixed invalid `<RegisterServiceWorker />` placement outside `<body>` in `app/layout.tsx`, and switched to offline-safe CSS font tokens so production builds do not fail without Google Fonts network access.
+- Verified `npm run lint`, `npx tsc --noEmit`, and `npm run build`.

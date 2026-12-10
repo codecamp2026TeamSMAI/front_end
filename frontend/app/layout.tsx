@@ -3,7 +3,7 @@ import { RegisterServiceWorker } from "./register-sw";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Sport po dzwonku | Obiekty sportowe w Lublinie",
+  title: "Sport po dzwonku",
   description:
     "Znajdź i zarezerwuj szkolne obiekty sportowe dostępne po lekcjach w Lublinie.",
   applicationName: "Sport po dzwonku",
@@ -28,8 +28,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="pl">
-      <body>{children}</body>
-      <RegisterServiceWorker />
+      <body className="bg-paper text-ink antialiased">
+        {children}
+        <RegisterServiceWorker />
+      </body>
     </html>
   );
 }
