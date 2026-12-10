@@ -24,3 +24,8 @@
 - Wrapped `children` in `<AuthProvider>` in `app/layout.tsx` (stays a server component; shared file, flagged to Person A). Prettier also re-wrapped one existing line there.
 - Known issue flagged to Person A: `apiFetch` redirects to `/login` on any 401 except `/api/locks/` and login, so a stale token makes `/api/auth/me/` redirect away from public pages such as `/lock/...`. Suggested fix: add `/api/auth/me/` to `isAuthRedirectExempt` in `lib/api/client.ts`.
 - Verified: tsc, lint and build pass. Runtime check is done together with the login page (B5).
+## Person B — B1 UI kit (`feat/ui-kit`)
+
+- Generated `frontend/components/ui/`: `Button` (primary/secondary/danger, `loading`, `disabled`, sizes), `Card`, `Spinner` + `PageSpinner`, `ErrorBox` (optional retry), `EmptyState` (optional action), `StatusBadge` (Polish labels, colour + icon + text), and an `index.ts` barrel. Tailwind only, using the shared theme colours (`forest`, `line`, `surface`, `muted`).
+- Mistake caught: `CardProps` extended `HTMLAttributes` while redefining `title` as `ReactNode`, which clashed with the native `title: string` attribute. Fixed with `Omit<..., "title">`.
+- Verified: `npx tsc --noEmit`, `npm run lint`, `prettier --check` and `npm run build` all pass.
