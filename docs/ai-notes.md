@@ -38,3 +38,14 @@
 - Mistake caught by the browser test: the "Brak dostępu" screen had no way to log out, so a user logged in with the wrong role was stuck. Added "Wyloguj i zmień konto".
 - Mistake caught: running Prettier on whole folders rewrote Person A's files (only CRLF -> LF line endings, from `core.autocrlf=true`). Reverted; Prettier is now run only on my own files.
 - Verified: tsc, lint and build pass. Headless Edge test at 375 px against the mocks (21 checks): logged-out redirects, validation, wrong password, each role's redirect, wrong-role "Brak dostępu", `/login` while logged in, logout clears the token, session restored on reload, stale token -> `/login`, `/lock/1` stays public.
+
+## Person B — B7–B9 school panel (`feat/school-panel`)
+
+- Generated shared helpers in `components/ui/`: `FormField` + `inputClass`, `FacilitySelect` + `facilityName`, and `data.ts` with `useApiData` (GET with loading/error/reload), `useFacilities` and `getErrorMessage` (Polish message from `ApiError.detail`, never a stack trace).
+- `app/school/_components/`: `FacilityPicker` (loads the school's facilities with loading/error/empty states, renders content for the selected one) and `CollisionList` (S3: shows "Kolizje" **only** if a save response contains `affected_reservations` / `collisions` / `conflicts`; no collision logic on the frontend).
+- `/school/blocks`: table with Polish weekday names, add/edit form (start < end validated), delete with confirmation, API errors shown (e.g. overlap). Times from the API are cut to HH:MM in case the backend sends HH:MM:SS.
+- `/school/closed-dates`: list with long Polish dates, add form (date + reason), delete with confirmation, "Kolizje" list if returned.
+- `/school/restrictions`: two optional number fields (1..120 / 1..1000), PUT, success message. Empty fields are omitted from the payload [ASSUMED: backend treats a missing key as "no restriction"].
+- Mistake caught (screenshot): the hours table's min-width stretched the whole one-column grid past 375 px. Fixed with `grid-cols-[minmax(0,1fr)]` so only the table scrolls.
+- Mistake in my own test setup: stopping headless Edge by PID didn't close it, so later runs reused an already-logged-in browser and clicks landed on the wrong page (looked like the form "submitted itself"). Fixed cleanup to stop Edge by its profile folder; re-ran everything in clean browsers. Also switched form setters to functional updates (harmless, safer).
+- Verified: tsc, lint, build pass. Headless Edge at 375 px against mocks: auth suite 21/21, school suite 23/23 (facility filter, CRUD, client and API validation errors, duplicate date, restrictions save + persistence, no horizontal overflow).
